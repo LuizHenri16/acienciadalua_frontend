@@ -21,6 +21,7 @@ import {
 import { clearAdminTokens, getAdminToken } from "@/lib/auth/cookies";
 import { getAdminSalesData } from "@/lib/api/admin-panel";
 import { AdminToastProvider } from "@/components/admin/ui/toast";
+import { AdminProfileProvider } from "@/components/admin/layout/admin-profile-context";
 
 interface NavItem {
   label: string;
@@ -68,14 +69,20 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
-export function AdminShell({ children }: { children: ReactNode }) {
+export function AdminShell({
+  children,
+  initialDisplayName = "Administrador",
+}: {
+  children: ReactNode;
+  initialDisplayName?: string;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [drawerPathname, setDrawerPathname] = useState<string | null>(null);
   const mobileOpen = drawerPathname === pathname;
   const [pendingSalesCount, setPendingSalesCount] = useState<number | null>(null);
-  const [adminDisplayName, setAdminDisplayName] = useState<string>("Profa. Lua");
-  const adminInitial = adminDisplayName.trim().charAt(0).toUpperCase() || "P";
+  const [adminDisplayName, setAdminDisplayName] = useState<string>(initialDisplayName);
+  const adminInitial = adminDisplayName.trim().charAt(0).toUpperCase() || "A";
 
   useEffect(() => {
     let active = true;
@@ -242,21 +249,20 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
         <div className="rounded-2xl border border-marinho/[0.08] bg-[#F5F4F0]/75 p-2.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl overflow-hidden bg-turquesa-light/40 shrink-0 relative border border-marinho/[0.08]">
-              <Image
-                src="/professor-foto.webp"
-                alt="Profa. Lua"
-                fill
-                sizes="36px"
-                className="object-cover"
-              />
+            <div
+              aria-hidden="true"
+              className="w-9 h-9 rounded-xl bg-marinho text-white flex items-center justify-center shrink-0 shadow-[0_6px_14px_-6px_rgba(30,27,75,0.45)]"
+            >
+              <span className="text-sm font-bold leading-none select-none">
+                {adminInitial}
+              </span>
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold text-texto-principal truncate">
                 {adminDisplayName}
               </p>
               <p className="text-[11px] text-texto-terciario truncate">
-                Administradora
+                Admin
               </p>
             </div>
           </div>
@@ -495,7 +501,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
             tabIndex={-1}
             className="flex-1 w-full max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-8"
           >
-            {children}
+            <AdminProfileProvider displayName={adminDisplayName}>
+              {children}
+            </AdminProfileProvider>
           </main>
 
           <footer className="w-full max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-8 pb-5 pt-1 text-center">

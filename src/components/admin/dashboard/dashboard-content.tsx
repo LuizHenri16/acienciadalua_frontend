@@ -38,6 +38,7 @@ import { formatSaleDate, getInitials } from "@/lib/format/date";
 import { RevenueChart } from "@/components/admin/ui/revenue-chart";
 import { SaleStatusIndicator } from "@/components/admin/ui/status-badge";
 import { SaleDetailDrawer } from "@/components/admin/sales/sale-detail-drawer";
+import { useAdminProfile } from "@/components/admin/layout/admin-profile-context";
 
 const PERIOD_OPTIONS: Array<{ value: DashboardPeriod; label: string; subtitle: string }> = [
   { value: "7d", label: "7 dias", subtitle: "últimos 7 dias" },
@@ -131,41 +132,8 @@ function getTimeGreeting(date: Date = new Date()): string {
   return "Boa noite";
 }
 
-function getAdminDisplayNameFromToken(token: string): string {
-  if (!token) return "Profa. Lua";
-  try {
-    const parts = token.split(".");
-    if (parts.length < 2) return "Profa. Lua";
-    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
-    const json = decodeURIComponent(
-      Array.from(atob(padded), (ch) => `%${ch.charCodeAt(0).toString(16).padStart(2, "0")}`).join("")
-    );
-    const payload = JSON.parse(json) as Record<string, unknown>;
-
-    const rawName =
-      (typeof payload.username === "string" && payload.username.trim()) ||
-      (typeof payload.name === "string" && payload.name.trim()) ||
-      (typeof payload.preferred_username === "string" && payload.preferred_username.trim()) ||
-      (typeof payload.given_name === "string" && payload.given_name.trim());
-
-    if (rawName) return rawName;
-
-    const emailOrSub =
-      (typeof payload.email === "string" && payload.email.trim()) ||
-      (typeof payload.sub === "string" && payload.sub.includes("@") ? payload.sub.trim() : "");
-
-    if (emailOrSub) {
-      const localPart = emailOrSub.split("@")[0]?.trim();
-      if (localPart) return localPart;
-    }
-  } catch {
-    // Fallback gracefully when token is opaque or cannot be parsed
-  }
-  return "Profa. Lua";
-}
-
 export function AdminDashboard() {
+  const { displayName: adminDisplayName } = useAdminProfile();
   const [period, setPeriod] = useState<DashboardPeriod>("30d");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [data, setData] = useState<AdminDashboardPayload | null>(null);
@@ -173,7 +141,6 @@ export function AdminDashboard() {
   const [error, setError] = useState(false);
   const [selectedSale, setSelectedSale] = useState<AdminSale | null>(null);
   const [greeting, setGreeting] = useState<string>("");
-  const [adminUsername, setAdminUsername] = useState<string>("Profa. Lua");
 
   const fetchDashboard = useCallback((targetPeriod: DashboardPeriod) => {
     return getAdminDashboardData(getAdminToken(), targetPeriod)
@@ -190,14 +157,11 @@ export function AdminDashboard() {
   }, []);
 
   useEffect(() => {
-    const syncGreetingAndUser = () => {
+    const syncGreeting = () => {
       setGreeting(getTimeGreeting());
-      setAdminUsername(getAdminDisplayNameFromToken(getAdminToken()));
     };
-    const initialTimer = window.setTimeout(syncGreetingAndUser, 0);
-    const interval = window.setInterval(() => {
-      setGreeting(getTimeGreeting());
-    }, 60_000);
+    const initialTimer = window.setTimeout(syncGreeting, 0);
+    const interval = window.setInterval(syncGreeting, 60_000);
     return () => {
       window.clearTimeout(initialTimer);
       window.clearInterval(interval);
@@ -380,7 +344,7 @@ export function AdminDashboard() {
         <div className="flex flex-col gap-1.5 sm:gap-2">
           <div>
             <h1 className="text-xl sm:text-[28px] font-bold text-texto-principal tracking-tight leading-tight">
-              {greeting || "Olá"}, {adminUsername}! 👋
+              {greeting || "Olá"}, {adminDisplayName}! 👋
             </h1>
             <p className="text-xs sm:text-sm text-texto-secundario mt-1">
               Acompanhe o desempenho da sua plataforma.
