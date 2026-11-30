@@ -57,7 +57,7 @@ export function BannerSection() {
                     src="/lua-person.webp"
                     alt=""
                     sizes="(min-width: 1024px) 480px, (min-width: 768px) 320px, 100vw"
-                    className="object-contain object-bottom mask-[linear-gradient(to_top,transparent_0%,black_3%)] gradient(to_top) [webkit-mask-image:linear-gradient(to_top,transparent_0%,black_35%)]"
+                    className="object-contain object-bottom mask-[linear-gradient(to_top,transparent_0%,black_22%)] [-webkit-mask-image:linear-gradient(to_top,transparent_0%,black_22%)]"
                 />
             </div>
         </section>

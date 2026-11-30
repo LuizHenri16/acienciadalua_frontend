@@ -130,7 +130,7 @@ export function SignInForm({ initialEmail }: SignInFormProps) {
                 </p>
             )}
 
-            <div className="mt-1 w-full">
+            <div className="mt-4 w-full">
                 {needsPasswordSetup ? (
                     <Button
                         type="submit"

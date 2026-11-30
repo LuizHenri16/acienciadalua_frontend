@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 interface PixPaymentProps {
     product: Material;
@@ -209,30 +211,28 @@ export function PixPayment({ product }: PixPaymentProps) {
 
                 {renderStatusNotice()}
 
-                <button
+                <Button
                     type="button"
+                    variant="primary"
+                    size="lg"
                     onClick={terminal ? resetPayment : refresh}
                     disabled={checking || (statusView.state === 'result' && statusView.status.status === 'approved')}
-                    aria-busy={checking}
-                    className="w-full squircle-border bg-turquesa-deep text-white font-bold py-4 text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100"
+                    loading={checking}
+                    loadingName="Verificando..."
+                    className="shadow-none text-sm"
                 >
-                    {checking ? (
+                    {terminal ? (
                         <>
-                            <Loader2 size={16} className="animate-spin" />
-                            Verificando...
-                        </>
-                    ) : terminal ? (
-                        <>
-                            <RefreshCw size={16} />
-                            Gerar novo PIX
+                            <RefreshCw size={16} aria-hidden="true" />
+                            <span>Gerar novo PIX</span>
                         </>
                     ) : (
                         <>
-                            Já paguei, verificar agora
-                            <ArrowRight size={16} />
+                            <span>Já paguei, verificar agora</span>
+                            <ArrowRight size={16} aria-hidden="true" />
                         </>
                     )}
-                </button>
+                </Button>
 
                 {!terminal ? (
                     <button
@@ -417,59 +417,47 @@ export function PixPayment({ product }: PixPaymentProps) {
                 </p>
             </div>
 
-            <div>
-                <label htmlFor="pix-email" className="block text-xs font-medium text-texto-secundario mb-1.5">
-                    E-mail *
-                </label>
-                <input
-                    id="pix-email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="seu@email.com"
-                    aria-invalid={error ? true : undefined}
-                    aria-describedby={error ? "pix-form-error" : undefined}
-                    className="w-full px-4 py-3 rounded-xl border border-borda-forte bg-gray-50 text-sm text-texto-principal placeholder:text-texto-terciario focus:border-emerald-500 transition-all"
-                />
-            </div>
+            <Input
+                id="pix-email"
+                type="email"
+                label="E-mail *"
+                tone="light"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="seu@email.com"
+                ariaDescribedBy={error ? "pix-form-error" : undefined}
+                inputClassName="rounded-xl bg-gray-50 px-4 py-3"
+            />
 
-            <div>
-                <label htmlFor="pix-name" className="block text-xs font-medium text-texto-secundario mb-1.5">
-                    Nome completo
-                </label>
-                <input
-                    id="pix-name"
-                    type="text"
-                    autoComplete="name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Como você se chama"
-                    aria-invalid={error ? true : undefined}
-                    aria-describedby={error ? "pix-form-error" : undefined}
-                    className="w-full px-4 py-3 rounded-xl border border-borda-forte bg-gray-50 text-sm text-texto-principal placeholder:text-texto-terciario focus:border-emerald-500 transition-all"
-                />
-            </div>
+            <Input
+                id="pix-name"
+                type="text"
+                label="Nome completo"
+                tone="light"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Como você se chama"
+                ariaDescribedBy={error ? "pix-form-error" : undefined}
+                inputClassName="rounded-xl bg-gray-50 px-4 py-3"
+            />
 
-            <div>
-                <label htmlFor="pix-cpf" className="block text-xs font-medium text-texto-secundario mb-1.5">
-                    CPF
-                </label>
-                <input
-                    id="pix-cpf"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    value={cpf}
-                    onChange={(e) => setCpf(formatCpf(e.target.value))}
-                    placeholder="000.000.000-00"
-                    maxLength={14}
-                    aria-invalid={error ? true : undefined}
-                    aria-describedby={error ? "pix-form-error" : undefined}
-                    className="w-full px-4 py-3 rounded-xl border border-borda-forte bg-gray-50 text-sm text-texto-principal placeholder:text-texto-terciario focus:border-emerald-500 transition-all"
-                />
-            </div>
+            <Input
+                id="pix-cpf"
+                type="text"
+                label="CPF"
+                tone="light"
+                inputMode="numeric"
+                autoComplete="off"
+                value={cpf}
+                onChange={(e) => setCpf(formatCpf(e.target.value))}
+                placeholder="000.000.000-00"
+                maxLength={14}
+                ariaDescribedBy={error ? "pix-form-error" : undefined}
+                inputClassName="rounded-xl bg-gray-50 px-4 py-3"
+            />
 
             {error && (
                 <div id="pix-form-error" role="alert" className="flex items-start gap-2 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3">
@@ -478,24 +466,17 @@ export function PixPayment({ product }: PixPaymentProps) {
                 </div>
             )}
 
-            <button
+            <Button
                 type="submit"
-                disabled={loading}
-                aria-busy={loading}
-                className="w-full flex items-center justify-center cursor-pointer gap-2 bg-turquesa-deep hover:opacity-90 text-white font-bold py-4 text-sm squircle-border transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                variant="primary"
+                size="lg"
+                loading={loading}
+                loadingName="Gerando QR Code..."
+                className="shadow-none text-sm"
             >
-                {loading ? (
-                    <>
-                        <Loader2 size={18} className="animate-spin" />
-                        Gerando QR Code...
-                    </>
-                ) : (
-                    <>
-                        <QrCode size={18} />
-                        Gerar QR Code PIX
-                    </>
-                )}
-            </button>
+                <QrCode size={18} aria-hidden="true" />
+                <span>Gerar QR Code PIX</span>
+            </Button>
         </form>
     );
 }

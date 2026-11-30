@@ -70,7 +70,7 @@ export function ForgotPasswordForm({ onSentChange }: ForgotPasswordFormProps) {
                     type="email"
                     error={error || undefined}
                 />
-                <div className="mt-1 w-full">
+                <div className="mt-4 w-full">
                     <Button
                         type="submit"
                         loadingName="Enviando..."

@@ -1,14 +1,17 @@
 import { NextResponse } from "next/server";
-import { API_URL } from "@/lib/config/env";
+import { SERVER_API_URL } from "@/lib/config/env";
+import { buildUpstreamClientHeaders } from "@/lib/http/forwarded-headers";
 
 const MAX_BODY_BYTES = 8 * 1024;
 const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 254;
+const MAX_SUBJECT_LENGTH = 150;
 const MAX_MESSAGE_LENGTH = 5_000;
 
 type ContactBody = {
   name: string;
   email: string;
+  subject?: string;
   message: string;
 };
 
@@ -67,24 +70,32 @@ function validateContactBody(value: unknown): ContactBody | null {
   if (
     typeof body.name !== "string" ||
     typeof body.email !== "string" ||
-    typeof body.message !== "string"
+    typeof body.message !== "string" ||
+    (body.subject !== undefined && typeof body.subject !== "string")
   ) {
     return null;
   }
 
   const name = body.name.trim();
   const email = body.email.trim();
+  const subject = typeof body.subject === "string" ? body.subject.trim() : "";
   const message = body.message.trim();
   if (
     !name || name.length > MAX_NAME_LENGTH ||
     !email || email.length > MAX_EMAIL_LENGTH ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    subject.length > MAX_SUBJECT_LENGTH ||
     !message || message.length > MAX_MESSAGE_LENGTH
   ) {
     return null;
   }
 
-  return { name, email, message };
+  return {
+    name,
+    email,
+    ...(subject ? { subject } : {}),
+    message,
+  };
 }
 
 export async function POST(request: Request) {
@@ -106,14 +117,26 @@ export async function POST(request: Request) {
     );
   }
 
+  const clientHeaders = buildUpstreamClientHeaders(request.headers);
+
   try {
-    const response = await fetch(`${API_URL}/contact`, {
+    const response = await fetch(`${SERVER_API_URL.replace(/\/$/, "")}/contact`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...clientHeaders,
+      },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(10_000),
       cache: "no-store",
     });
+
+    if (response.status === 429) {
+      return NextResponse.json(
+        { error: "Muitas mensagens enviadas em sequência. Aguarde alguns minutos e tente novamente." },
+        { status: 429 },
+      );
+    }
 
     if (!response.ok) {
       console.error("O serviço de contato recusou a solicitação:", response.status);

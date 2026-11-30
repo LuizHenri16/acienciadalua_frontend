@@ -7,8 +7,8 @@ import { BoneMarrowSection } from "@/components/home/bone-marrow-section";
 
 const sections = [
     { label: "Início", href: "/#banner" },
-    { label: "Para Estudar", href: "/#produtos" },
-    { label: "Para Dar Aula", href: "/#produtos" },
+    { label: "Para Estudar", href: "/#para-estudar" },
+    { label: "Para Dar Aula", href: "/#para-dar-aula" },
     { label: "Sobre", href: "/#sobre" },
     { label: "FAQ", href: "/#faq" },
 ];
@@ -105,7 +105,7 @@ export function SiteFooter({
                         </div>
 
                         <div className="md:col-span-3 flex flex-col gap-3.5">
-                            <span className="text-[11px] font-bold text-white/45 uppercase tracking-[0.18em]">
+                            <span className="text-[11px] font-bold text-white/70 uppercase tracking-[0.18em]">
                                 Seções
                             </span>
                             <nav aria-label="Navegação do rodapé" className="flex flex-col gap-2.5">
@@ -113,7 +113,7 @@ export function SiteFooter({
                                     <a
                                         key={section.label}
                                         href={section.href}
-                                        className="text-sm text-white/75 hover:text-turquesa transition-colors w-fit"
+                                        className="text-sm text-white/80 hover:text-turquesa transition-colors w-fit"
                                     >
                                         {section.label}
                                     </a>
@@ -122,7 +122,7 @@ export function SiteFooter({
                         </div>
 
                         <div className="md:col-span-4 flex flex-col gap-3.5">
-                            <span className="text-[11px] font-bold text-white/45 uppercase tracking-[0.18em]">
+                            <span className="text-[11px] font-bold text-white/70 uppercase tracking-[0.18em]">
                                 Links
                             </span>
                             <nav aria-label="Redes sociais" className="flex items-center gap-3">
@@ -148,7 +148,7 @@ export function SiteFooter({
 
                 <div className="border-t border-white/[0.08]">
                     <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 py-5 flex items-center justify-center md:justify-start">
-                        <p className="text-xs text-white/45">
+                        <p className="text-xs text-white/70">
                             © 2026 A Ciência da Lua. Todos os direitos reservados.
                         </p>
                     </div>

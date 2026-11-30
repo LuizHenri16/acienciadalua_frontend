@@ -92,7 +92,7 @@ export function ResetPasswordForm() {
                         {error}
                     </p>
                 )}
-                <div className="mt-1 w-full">
+                <div className="mt-4 w-full">
                     <Button
                         type="submit"
                         loadingName="Redefinindo..."

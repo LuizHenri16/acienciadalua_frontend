@@ -3,8 +3,20 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 });
 
-export function formatCurrency(value: number): string {
-  return currencyFormatter.format(value);
+// Go serializes numeric/decimal values as strings; convert safely to number.
+export function decimalToNumber(value: unknown, fallback = 0): number {
+  if (typeof value === "number") return Number.isFinite(value) ? value : fallback;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return fallback;
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+  return fallback;
+}
+
+export function formatCurrency(value: number | string): string {
+  return currencyFormatter.format(decimalToNumber(value));
 }
 
 export function formatCurrencyInput(value: string): string {

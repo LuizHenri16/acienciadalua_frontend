@@ -6,6 +6,7 @@ import { CatalogShell } from "@/components/catalog/catalog-shell";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SITE_URL } from "@/lib/config/site";
+import { uploadUrl } from "@/lib/api/client";
 import { buildProductSchema } from "@/lib/seo/schemas";
 
 export async function generateMetadata(
@@ -22,7 +23,7 @@ export async function generateMetadata(
     }
 
     const productUrl = `${SITE_URL}/produto/${id}`;
-    const imageUrl = product.coverUrl ?? `${SITE_URL}/acienciadalua-logo-var1.svg`;
+    const imageUrl = uploadUrl(product.coverUrl) ?? `${SITE_URL}/acienciadalua-logo-var1.svg`;
 
     return {
         title: product.title,

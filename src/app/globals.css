@@ -154,17 +154,17 @@ body {
   }
 }
 
-.squircle-border {
+@utility squircle-border {
   border-radius: 2rem;
   corner-shape: squircle;
 }
 
-.squircle-border-t {
+@utility squircle-border-t {
   border-radius: 2rem 2rem 0 0;
   corner-shape: squircle;
 }
 
-.squircle-border-sm {
+@utility squircle-border-sm {
   border-radius: 1rem;
   corner-shape: squircle;
 }
@@ -182,39 +182,7 @@ body {
   scrollbar-width: none;
 }
 
-.slide-out {
-  animation: slide-out 0.3s ease-in-out;
-}
-
-@keyframes slide-out {
-  0% {
-    transform: translateY(0);
-  }
-
-  100% {
-    transform: translateY(-100%);
-  }
-}
-
-
-.slide-in-from-top {
-  animation: slide-in-from-top 0.2s ease-in-out;
-}
-
-@keyframes slide-in-from-top {
-  0% {
-    opacity: 0;
-    transform: translateY(-10%);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @keyframes float-y {
-
   0%,
   100% {
     transform: translateY(0);
@@ -222,26 +190,6 @@ body {
 
   50% {
     transform: translateY(var(--float-y, -8px));
-  }
-}
-
-@keyframes orbit {
-
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  25% {
-    transform: translate(10px, -6px) scale(1.3);
-  }
-
-  50% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  75% {
-    transform: translate(-10px, 6px) scale(0.7);
   }
 }
 
@@ -432,11 +380,11 @@ body {
    ========================================================================== */
 .painel-ds {
   --painel-canvas: #F5F4F0;
-  --painel-surface: #FFFFFF;
+  --painel-surface: var(--color-background);
   --painel-surface-soft: #EAEBF2;
   --painel-well: rgba(30, 27, 75, 0.06);
-  --painel-border: rgba(30, 27, 75, 0.06);
-  --painel-border-strong: rgba(30, 27, 75, 0.12);
+  --painel-border: var(--color-borda);
+  --painel-border-strong: var(--color-borda-med);
   --painel-shadow-card: 0 1px 2px rgba(30, 27, 75, 0.03), 0 12px 32px -18px rgba(30, 27, 75, 0.09);
   --painel-shadow-elevated: 0 14px 36px -14px rgba(30, 27, 75, 0.16), 0 2px 8px rgba(30, 27, 75, 0.04);
   background-color: var(--painel-canvas);
@@ -487,8 +435,12 @@ body {
 }
 
 .painel-control:focus {
-  outline: none;
   box-shadow: 0 0 0 3px rgba(30, 27, 75, 0.16);
+}
+
+.painel-control:focus-visible {
+  outline: 2px solid var(--color-turquesa-deep);
+  outline-offset: 2px;
 }
 
 .painel-card .painel-control {

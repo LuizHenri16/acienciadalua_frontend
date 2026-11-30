@@ -29,20 +29,23 @@ export async function setPassword(email: string, password: string): Promise<void
   });
 
   if (!response.ok) {
-    throw new Error("Erro ao criar senha");
+    const body = await response.json().catch(() => null);
+    throw new Error(typeof body?.message === "string" && body.message ? body.message : "Erro ao criar senha");
   }
-
 }
 
 export async function forgotPassword(email: string): Promise<void> {
-  const response = await fetch(apiUrl("/auth/user/forgot-password"), {
+  const response = await fetch("/api/session/customer/forgot-password", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email }),
   });
 
   if (!response.ok) {
-    throw new Error("Erro ao solicitar redefinição");
+    const body = await response.json().catch(() => null);
+    throw new Error(
+      typeof body?.message === "string" && body.message ? body.message : "Erro ao solicitar redefinição",
+    );
   }
 }
 
@@ -54,9 +57,11 @@ export async function resetPassword(token: string, password: string): Promise<vo
   });
 
   if (!response.ok) {
-    throw new Error("Token inválido ou expirado");
+    const body = await response.json().catch(() => null);
+    throw new Error(
+      typeof body?.message === "string" && body.message ? body.message : "Token inválido ou expirado",
+    );
   }
-
 }
 
 export async function getMe(token: string): Promise<CustomerProfile> {

@@ -143,7 +143,7 @@ export function CatalogContent({ materials, error }: CatalogContentProps) {
 
       {/* Catalog Controls & Grid */}
       <div className="flex-1 w-full max-w-7xl mx-auto px-0 sm:px-10 lg:px-14 mt-4 sm:mt-10 mb-10 sm:mb-14 flex flex-col gap-4 sm:gap-6">
-        <div className="bg-white border-y sm:border border-borda squircle-border max-sm:rounded-none! p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="bg-white border-y sm:border border-borda squircle-border max-sm:rounded-none p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex gap-2 overflow-x-auto pb-1 lg:pb-0 no-scrollbar">
             {TABS.map((item) => {
               const active = tab === item.id;
@@ -218,7 +218,7 @@ export function CatalogContent({ materials, error }: CatalogContentProps) {
         {error ? (
           <div
             role="alert"
-            className="flex flex-col items-center justify-center gap-3 py-14 sm:py-16 px-6 text-center bg-white border-y sm:border border-borda squircle-border max-sm:rounded-none! shadow-sm"
+            className="flex flex-col items-center justify-center gap-3 py-14 sm:py-16 px-6 text-center bg-white border-y sm:border border-borda squircle-border max-sm:rounded-none shadow-sm"
           >
             <p className="text-base font-bold text-texto-principal">{error}</p>
             <p className="text-sm text-texto-secundario max-w-md">
@@ -259,7 +259,7 @@ export function CatalogContent({ materials, error }: CatalogContentProps) {
         ) : (
           <div
             role="status"
-            className="flex flex-col items-center justify-center gap-4 py-14 sm:py-16 px-6 text-center border-y sm:border border-borda squircle-border max-sm:rounded-none! bg-white shadow-sm"
+            className="flex flex-col items-center justify-center gap-4 py-14 sm:py-16 px-6 text-center border-y sm:border border-borda squircle-border max-sm:rounded-none bg-white shadow-sm"
           >
             <div className="w-14 h-14 squircle-border-sm bg-turquesa-dark/10 flex items-center justify-center">
               <PackageSearch className="w-6 h-6 text-turquesa-dark" aria-hidden="true" />

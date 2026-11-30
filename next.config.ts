@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { buildUploadRemotePatterns } from "./src/lib/config/remote-images";
 
 const nextConfig: NextConfig = {
   async redirects() {
@@ -39,13 +40,10 @@ const nextConfig: NextConfig = {
   output: "standalone",
   images: {
     qualities: [75, 100],
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "api.acienciadalua.com.br",
-        pathname: "/uploads/**",
-      },
-    ],
+    remotePatterns: buildUploadRemotePatterns(
+      process.env.NEXT_PUBLIC_API_URL,
+      process.env.NODE_ENV,
+    ),
   },
 };
 

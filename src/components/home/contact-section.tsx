@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Mail, Check } from "lucide-react";
 import { AnimatedSection } from "@/components/ui/animated-section";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 export function ContactSection() {
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
@@ -57,62 +59,50 @@ export function ContactSection() {
         {!submitted ? (
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div>
-                <label htmlFor="contact-name" className="text-sm text-texto-secundario">
-                  Nome
-                </label>
-                <input
-                  id="contact-name"
-                  name="name"
-                  type="text"
-                  required
-                  value={form.name}
-                  onChange={handleChange}
-                  placeholder="Seu nome"
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={error ? "contact-form-error" : undefined}
-                  className="w-full bg-white text-sm squircle-border border border-borda-forte p-4 focus:border-turquesa-dark/40 transition-colors"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="contact-email" className="text-sm text-texto-secundario">
-                  Email
-                </label>
-                <input
-                  id="contact-email"
-                  name="email"
-                  type="email"
-                  required
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="seuemail@exemplo.com"
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={error ? "contact-form-error" : undefined}
-                  className="w-full bg-white text-sm squircle-border border border-borda-forte p-4 focus:border-turquesa-dark/40 transition-colors"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="contact-subject" className="text-sm text-texto-secundario">
-                Assunto <span className="text-texto-terciario">(opcional)</span>
-              </label>
-              <input
-                id="contact-subject"
-                name="subject"
+              <Input
+                id="contact-name"
+                name="name"
                 type="text"
-                value={form.subject}
+                label="Nome"
+                tone="light"
+                required
+                value={form.name}
                 onChange={handleChange}
-                placeholder="Ex: Dúvida sobre o material"
-                aria-invalid={error ? true : undefined}
-                aria-describedby={error ? "contact-form-error" : undefined}
-                className="w-full bg-white text-sm squircle-border border border-borda-forte p-4 focus:border-turquesa-dark/40 transition-colors"
+                placeholder="Seu nome"
+                ariaDescribedBy={error ? "contact-form-error" : undefined}
+              />
+
+              <Input
+                id="contact-email"
+                name="email"
+                type="email"
+                label="Email"
+                tone="light"
+                required
+                autoComplete="email"
+                value={form.email}
+                onChange={handleChange}
+                placeholder="seuemail@exemplo.com"
+                ariaDescribedBy={error ? "contact-form-error" : undefined}
               />
             </div>
 
+            <Input
+              id="contact-subject"
+              name="subject"
+              type="text"
+              label="Assunto"
+              labelBadge={<span className="text-texto-terciario font-normal">(opcional)</span>}
+              tone="light"
+              maxLength={150}
+              value={form.subject}
+              onChange={handleChange}
+              placeholder="Ex: Dúvida sobre o material"
+              ariaDescribedBy={error ? "contact-form-error" : undefined}
+            />
+
             <div>
-              <label htmlFor="contact-message" className="text-sm text-texto-secundario">
+              <label htmlFor="contact-message" className="block text-xs sm:text-sm font-medium text-texto-secundario mb-1.5">
                 Mensagem
               </label>
               <textarea
@@ -125,7 +115,7 @@ export function ContactSection() {
                 rows={5}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? "contact-form-error" : undefined}
-                className="w-full bg-white text-sm squircle-border border border-borda-forte p-4 focus:border-turquesa-dark/40 transition-colors resize-y min-h-[120px]"
+                className="w-full bg-white text-sm text-texto-principal placeholder:text-texto-terciario squircle-border border border-borda-forte p-4 focus:border-turquesa-deep transition-colors resize-y min-h-[120px]"
               />
             </div>
 
@@ -135,20 +125,17 @@ export function ContactSection() {
               </p>
             )}
 
-            <button
+            <Button
               type="submit"
-              disabled={loading}
-              className="w-full bg-turquesa-deep hover:opacity-90 text-white font-bold py-4 px-8 squircle-border transition-all duration-200 active:scale-[0.98] disabled:opacity-70 cursor-pointer flex items-center justify-center gap-2"
+              variant="primary"
+              size="lg"
+              loading={loading}
+              loadingName="Enviando..."
+              className="shadow-none px-8"
             >
-              {loading ? (
-                <>Enviando...</>
-              ) : (
-                <>
-                  <Mail size={18} />
-                  Enviar mensagem
-                </>
-              )}
-            </button>
+              <Mail size={18} aria-hidden="true" />
+              <span>Enviar mensagem</span>
+            </Button>
           </form>
         ) : (
           <div className="text-center py-8 space-y-4">

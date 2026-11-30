@@ -68,40 +68,6 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
-function getAdminDisplayNameFromToken(token: string): string {
-  if (!token) return "Profa. Lua";
-  try {
-    const parts = token.split(".");
-    if (parts.length < 2) return "Profa. Lua";
-    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
-    const json = decodeURIComponent(
-      Array.from(atob(padded), (ch) => `%${ch.charCodeAt(0).toString(16).padStart(2, "0")}`).join("")
-    );
-    const payload = JSON.parse(json) as Record<string, unknown>;
-
-    const rawName =
-      (typeof payload.username === "string" && payload.username.trim()) ||
-      (typeof payload.name === "string" && payload.name.trim()) ||
-      (typeof payload.preferred_username === "string" && payload.preferred_username.trim()) ||
-      (typeof payload.given_name === "string" && payload.given_name.trim());
-
-    if (rawName) return rawName;
-
-    const emailOrSub =
-      (typeof payload.email === "string" && payload.email.trim()) ||
-      (typeof payload.sub === "string" && payload.sub.includes("@") ? payload.sub.trim() : "");
-
-    if (emailOrSub) {
-      const localPart = emailOrSub.split("@")[0]?.trim();
-      if (localPart) return localPart;
-    }
-  } catch {
-    // Fallback gracefully when token is opaque or cannot be parsed
-  }
-  return "Profa. Lua";
-}
-
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -114,9 +80,22 @@ export function AdminShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     const token = getAdminToken();
-    const syncTimer = window.setTimeout(() => {
-      if (active) setAdminDisplayName(getAdminDisplayNameFromToken(token));
-    }, 0);
+
+    fetch("/api/session/admin/profile", { cache: "no-store" })
+      .then(async (res) => {
+        if (!active) return;
+        if (res.status === 401) {
+          router.replace("/painel/signin");
+          return;
+        }
+        if (!res.ok) return;
+        const data = (await res.json().catch(() => null)) as { displayName?: string } | null;
+        if (active && data?.displayName) {
+          setAdminDisplayName(data.displayName);
+        }
+      })
+      .catch(() => {});
+
     getAdminSalesData(token)
       .then((sales) => {
         if (!active) return;
@@ -128,9 +107,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
       });
     return () => {
       active = false;
-      window.clearTimeout(syncTimer);
     };
-  }, [pathname]);
+  }, [pathname, router]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -275,7 +253,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold text-texto-principal truncate">
-                Profa. Lua
+                {adminDisplayName}
               </p>
               <p className="text-[11px] text-texto-terciario truncate">
                 Administradora
@@ -419,8 +397,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 </span>
               </button>
 
-              <div
-                tabIndex={0}
+              <button
+                type="button"
                 aria-label={`${adminDisplayName} · Admin`}
                 className="group relative mt-1 w-9 h-9 rounded-xl bg-marinho text-white shadow-[0_6px_14px_-6px_rgba(30,27,75,0.45)] focus-visible:outline-2 focus-visible:outline-turquesa-deep"
               >
@@ -441,9 +419,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
                     className="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 rotate-45 bg-marinho"
                   />
                   <span className="font-bold">{adminDisplayName}</span>
-                  <span className="text-white/65 ml-1.5 font-medium">· Admin</span>
+                  <span className="text-white/75 ml-1.5 font-medium">· Admin</span>
                 </span>
-              </div>
+              </button>
             </div>
           </div>
         </aside>

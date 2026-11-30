@@ -1,7 +1,19 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { ADMIN_TOKEN_COOKIE, CUSTOMER_TOKEN_COOKIE } from "@/lib/auth/constants";
-import { API_URL } from "@/lib/config/env";
+import {
+  ADMIN_REFRESH_TOKEN_COOKIE,
+  ADMIN_TOKEN_COOKIE,
+  CUSTOMER_TOKEN_COOKIE,
+} from "@/lib/auth/constants";
+import { SERVER_API_URL } from "@/lib/config/env";
+import {
+  appendAdminSessionCookies,
+  appendClearSessionCookies,
+  isJwtExpired,
+  refreshAdminTokens,
+  verifySameOrigin,
+} from "@/lib/auth/server-session";
+import { buildUpstreamClientHeaders } from "@/lib/http/forwarded-headers";
 
 const MAX_REQUEST_BYTES = 32 * 1024 * 1024;
 
@@ -58,15 +70,35 @@ async function readBoundedBody(request: Request): Promise<ArrayBuffer | null> {
 }
 
 async function handle(request: Request, params: Promise<{ path: string[] }>) {
+  const method = request.method.toUpperCase();
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(method) && !verifySameOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   const { path: segments } = await params;
   const path = `/${segments.join("/")}`;
-  const method = request.method.toUpperCase();
   const role = requiredRole(method, path);
   if (!role) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const cookieStore = await cookies();
-  const token = cookieStore.get(role === "admin" ? ADMIN_TOKEN_COOKIE : CUSTOMER_TOKEN_COOKIE)?.value;
-  if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  let token =
+    cookieStore.get(role === "admin" ? ADMIN_TOKEN_COOKIE : CUSTOMER_TOKEN_COOKIE)?.value ?? "";
+  const refreshToken =
+    role === "admin" ? (cookieStore.get(ADMIN_REFRESH_TOKEN_COOKIE)?.value ?? "") : "";
+  let refreshedTokens: { accessToken: string; refreshToken: string } | null = null;
+
+  const clientHeaders = buildUpstreamClientHeaders(request.headers);
+
+  if (role === "admin" && (!token || isJwtExpired(token)) && refreshToken) {
+    refreshedTokens = await refreshAdminTokens(refreshToken, clientHeaders);
+    token = refreshedTokens?.accessToken ?? "";
+  }
+
+  if (!token) {
+    const headers = new Headers({ "Cache-Control": "no-store" });
+    appendClearSessionCookies(headers, request, role);
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers });
+  }
 
   let body: ArrayBuffer | null = null;
   if (["POST", "PUT", "PATCH"].includes(method)) {
@@ -77,7 +109,7 @@ async function handle(request: Request, params: Promise<{ path: string[] }>) {
     }
   }
 
-  const upstreamUrl = new URL(`${API_URL.replace(/\/$/, "")}${path}`);
+  const upstreamUrl = new URL(`${SERVER_API_URL.replace(/\/$/, "")}${path}`);
   if (path === "/admin/dashboard") {
     const period = new URL(request.url).searchParams.get("period");
     if (period && ["7d", "30d", "90d", "1y"].includes(period)) {
@@ -85,24 +117,52 @@ async function handle(request: Request, params: Promise<{ path: string[] }>) {
     }
   }
 
-  const headers = new Headers({ Authorization: `Bearer ${token}` });
   const contentType = request.headers.get("content-type");
-  if (body && contentType) headers.set("Content-Type", contentType);
-
-  try {
-    const upstream = await fetch(upstreamUrl, {
+  const forward = async (bearerToken: string) => {
+    const headers = new Headers({
+      Authorization: `Bearer ${bearerToken}`,
+      ...clientHeaders,
+    });
+    if (body && contentType) headers.set("Content-Type", contentType);
+    return fetch(upstreamUrl, {
       method,
       headers,
       body,
       cache: "no-store",
       signal: AbortSignal.timeout(20_000),
     });
+  };
+
+  try {
+    let upstream = await forward(token);
+
+    if (upstream.status === 401 && role === "admin" && !refreshedTokens && refreshToken) {
+      await upstream.body?.cancel().catch(() => {});
+      const rotated = await refreshAdminTokens(refreshToken, clientHeaders);
+      if (rotated) {
+        refreshedTokens = rotated;
+        upstream = await forward(rotated.accessToken);
+      }
+    }
+
     const responseHeaders = new Headers();
     for (const name of ["content-type", "content-disposition", "cache-control"]) {
       const value = upstream.headers.get(name);
       if (value) responseHeaders.set(name, value);
     }
     responseHeaders.set("Cache-Control", "no-store");
+
+    if (upstream.status === 401) {
+      appendClearSessionCookies(responseHeaders, request, role);
+    } else if (refreshedTokens) {
+      appendAdminSessionCookies(
+        responseHeaders,
+        request,
+        refreshedTokens.accessToken,
+        refreshedTokens.refreshToken,
+      );
+    }
+
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
   } catch {
     return NextResponse.json({ error: "Service unavailable" }, { status: 502 });

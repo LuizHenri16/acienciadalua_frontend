@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ADMIN_TOKEN_COOKIE } from "@/lib/auth/constants";
 import { ADMIN_SIGNIN_ROUTE } from "@/lib/auth/routes";
+import { getValidAdminServerToken } from "@/lib/auth/server-session";
 import { AdminShell } from "@/components/admin/layout/admin-shell";
 
 export default async function ProtectedAdminLayout({
@@ -10,9 +9,9 @@ export default async function ProtectedAdminLayout({
 }: {
   children: ReactNode;
 }) {
-  const cookieStore = await cookies();
+  const token = await getValidAdminServerToken();
 
-  if (!cookieStore.get(ADMIN_TOKEN_COOKIE)?.value) {
+  if (!token) {
     redirect(ADMIN_SIGNIN_ROUTE);
   }
 

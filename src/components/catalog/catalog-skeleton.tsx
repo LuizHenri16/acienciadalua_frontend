@@ -19,7 +19,7 @@ export function CatalogSkeleton() {
       </section>
 
       <div className="flex-1 w-full max-w-7xl mx-auto px-0 sm:px-10 lg:px-14 mt-4 sm:mt-10 mb-10 sm:mb-14 flex flex-col gap-4 sm:gap-6">
-        <div className="bg-white border-y sm:border border-borda squircle-border max-sm:rounded-none! p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="bg-white border-y sm:border border-borda squircle-border max-sm:rounded-none p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex gap-2 overflow-x-auto no-scrollbar">
             {[1, 2, 3].map((i) => (
               <div key={i} className="h-11 w-36 shrink-0 squircle-border skeleton-shimmer" />
