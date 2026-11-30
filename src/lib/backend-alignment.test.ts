@@ -5,6 +5,13 @@ import { decimalToNumber, formatCurrency } from "./format/currency";
 import { buildUploadRemotePatterns } from "./config/remote-images";
 import { buildProductSchema } from "./seo/schemas";
 import { apiUrl, uploadUrl } from "./api/client";
+import { decodeJwtDisplayName } from "./auth/jwt-claims";
+
+function makeJwt(payload: Record<string, unknown>): string {
+  const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  return `${header}.${body}.sig`;
+}
 
 test("buildUpstreamClientHeaders preserves client IP headers and strips CRLF", () => {
   const incomingValues: Record<string, string> = {
@@ -84,4 +91,11 @@ test("apiUrl and uploadUrl resolve server vs browser paths cleanly", () => {
   assert.equal(uploadUrl(null), null);
   assert.ok(uploadUrl("/capa.webp")?.endsWith("/uploads/capa.webp"));
   assert.equal(uploadUrl("https://cdn.example.com/a.webp"), "https://cdn.example.com/a.webp");
+});
+
+test("decodeJwtDisplayName extracts name or email local-part without hardcoded persona", () => {
+  assert.equal(decodeJwtDisplayName(makeJwt({ name: "Luiz Henrique", email: "luiz@acienciadalua.com.br" })), "Luiz Henrique");
+  assert.equal(decodeJwtDisplayName(makeJwt({ id: "u1", email: "luiz@acienciadalua.com.br", role: "admin" })), "luiz");
+  assert.equal(decodeJwtDisplayName(makeJwt({ id: "u2", role: "admin" })), null);
+  assert.equal(decodeJwtDisplayName("not-a-jwt"), null);
 });

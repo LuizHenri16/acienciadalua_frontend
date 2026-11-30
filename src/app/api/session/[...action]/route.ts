@@ -142,7 +142,7 @@ export async function GET(request: Request, context: { params: Promise<{ action:
     return unauthorized;
   }
 
-  const displayName = decodeJwtDisplayName(accessToken) ?? "Profa. Lua";
+  const displayName = decodeJwtDisplayName(accessToken) ?? "Administrador";
   const response = NextResponse.json({ displayName }, { headers: { "Cache-Control": "no-store" } });
   if (refreshedTokens) {
     setAdminSessionCookies(response, request, refreshedTokens.accessToken, refreshedTokens.refreshToken);
