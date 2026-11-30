@@ -1,6 +1,11 @@
 import type { Material } from "@/types/material";
 import { apiUrl, privateApiUrl } from "./client";
 import { HTTP_ONLY_SESSION } from "@/lib/auth/cookies";
+import { decimalToNumber } from "@/lib/format/currency";
+
+function normalizeMaterial(product: Material): Material {
+  return { ...product, price: decimalToNumber(product.price) };
+}
 
 // ─── Autenticado (painel admin) ───────────────────────────────────────────────
 
@@ -11,7 +16,8 @@ export async function adminGetProducts(token: string): Promise<Material[]> {
   });
 
   if (!response.ok) throw new Error("Falha ao buscar produtos");
-  return response.json();
+  const products = (await response.json()) as Material[];
+  return products.map(normalizeMaterial);
 }
 
 export async function adminGetProductById(id: string, token: string): Promise<Material> {
@@ -22,7 +28,8 @@ export async function adminGetProductById(id: string, token: string): Promise<Ma
   });
 
   if (!response.ok) throw new Error("Produto não encontrado");
-  return response.json();
+  const product = (await response.json()) as Material;
+  return normalizeMaterial(product);
 }
 
 export async function adminCreateProduct(data: FormData, token: string): Promise<Material> {
@@ -33,7 +40,8 @@ export async function adminCreateProduct(data: FormData, token: string): Promise
   });
 
   if (!response.ok) throw new Error("Falha ao criar produto");
-  return response.json();
+  const product = (await response.json()) as Material;
+  return normalizeMaterial(product);
 }
 
 export async function adminUpdateProduct(id: string, data: FormData, token: string): Promise<Material> {
@@ -45,7 +53,8 @@ export async function adminUpdateProduct(id: string, data: FormData, token: stri
   });
 
   if (!response.ok) throw new Error("Falha ao atualizar produto");
-  return response.json();
+  const product = (await response.json()) as Material;
+  return normalizeMaterial(product);
 }
 
 export async function adminToggleProduct(id: string, token: string): Promise<Material> {
@@ -56,7 +65,8 @@ export async function adminToggleProduct(id: string, token: string): Promise<Mat
   });
 
   if (!response.ok) throw new Error("Falha ao alterar status do produto");
-  return response.json();
+  const product = (await response.json()) as Material;
+  return normalizeMaterial(product);
 }
 
 export async function adminDeleteProduct(id: string, token: string): Promise<void> {

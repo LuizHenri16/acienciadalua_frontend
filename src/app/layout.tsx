@@ -103,11 +103,7 @@ export default function RootLayout({
         <PageTransition>
           {children}
         </PageTransition>
-      {process.env.NODE_ENV === 'development' && (
-        // eslint-disable-next-line @next/next/no-sync-scripts -- livereload local, apenas em dev
-        <script src="http://localhost:8400/live.js" />
-      )}
-</body>
+      </body>
     </html>
   );
 }

@@ -8,17 +8,8 @@ import type {
 } from "@/types/admin";
 import { apiUrl, privateApiUrl } from "./client";
 import { HTTP_ONLY_SESSION } from "@/lib/auth/cookies";
+import { decimalToNumber } from "@/lib/format/currency";
 import { adminGetProducts } from "./admin-products";
-
-// Go serializes decimal values as strings; the panel works with numbers.
-function decimalToNumber(value: unknown, fallback = 0): number {
-  if (typeof value === "number") return Number.isFinite(value) ? value : fallback;
-  if (typeof value === "string") {
-    const parsed = Number(value);
-    return value.trim() !== "" && Number.isFinite(parsed) ? parsed : fallback;
-  }
-  return fallback;
-}
 
 function normalizeProduct(product: Material): Material {
   return { ...product, price: decimalToNumber(product.price) };

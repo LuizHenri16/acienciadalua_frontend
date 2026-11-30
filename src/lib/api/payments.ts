@@ -3,7 +3,6 @@ import type {
   PixPaymentPayload,
   PixPaymentResponse,
 } from "@/types/payment";
-import { apiUrl } from "./client";
 
 export class PaymentApiError extends Error {
   readonly status: number;
@@ -28,10 +27,11 @@ async function errorMessage(response: Response, fallback: string): Promise<strin
 export async function createPreferences(
   productId: string,
 ): Promise<{ init_point: string; preference_id: string }> {
-  const response = await fetch(apiUrl("/payment/create-preferences"), {
+  const response = await fetch("/api/payment/create-preferences", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ productId }),
+    cache: "no-store",
   });
 
   if (!response.ok) {
@@ -42,10 +42,11 @@ export async function createPreferences(
 }
 
 export async function createPixPayment(payload: PixPaymentPayload): Promise<PixPaymentResponse> {
-  const response = await fetch(apiUrl("/payment/pix"), {
+  const response = await fetch("/api/payment/pix", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
+    cache: "no-store",
   });
 
   if (!response.ok) {
@@ -61,7 +62,7 @@ export async function getPaymentStatus(
   payload: { paymentId: string; token: string },
   signal?: AbortSignal,
 ): Promise<PaymentStatusResponse> {
-  const response = await fetch(apiUrl("/payment/status"), {
+  const response = await fetch("/api/payment/status", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),

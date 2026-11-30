@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { cookies } from "next/headers";
 import { ArrowLeft } from "lucide-react";
 import { adminGetProductById } from "@/lib/api/admin-products";
-import { ADMIN_TOKEN_COOKIE } from "@/lib/auth/constants";
+import { getValidAdminServerToken } from "@/lib/auth/server-session";
 import { ADMIN_SIGNIN_ROUTE } from "@/lib/auth/routes";
 import { ProductForm } from "@/components/admin/product/product-form";
 
@@ -13,8 +12,7 @@ interface EditProdutoPageProps {
 
 export default async function EditProdutoPage({ params }: EditProdutoPageProps) {
   const { id } = await params;
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_TOKEN_COOKIE)?.value ?? "";
+  const token = await getValidAdminServerToken();
 
   if (!token) {
     redirect(ADMIN_SIGNIN_ROUTE);

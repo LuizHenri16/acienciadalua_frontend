@@ -2,9 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { adminSignIn } from "@/lib/api/auth";
 import { HttpError } from "@/lib/api/http-error";
+import { Button } from "@/components/ui/button";
 
 export function AdminSignInForm() {
   const [loading, setLoading] = useState(false);
@@ -83,23 +83,18 @@ export function AdminSignInForm() {
         </p>
       )}
 
-      <div className="mt-1">
-        <button
+      <div className="mt-4">
+        <Button
           type="submit"
-          disabled={loading}
-          aria-busy={loading}
-          aria-label={loading ? "Entrando" : "Entrar"}
-          className="mt-4 w-full py-3.5 px-6 rounded-full painel-btn-primary text-sm font-bold cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+          variant="navy"
+          size="md"
+          loading={loading}
+          loadingName="Entrando"
+          ariaLabel={loading ? "Entrando" : "Entrar"}
+          className="py-3.5"
         >
-          {loading ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-              <span>Entrando</span>
-            </>
-          ) : (
-            <span>Entrar</span>
-          )}
-        </button>
+          <span>Entrar</span>
+        </Button>
       </div>
     </form>
   );

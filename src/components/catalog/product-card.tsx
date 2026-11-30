@@ -26,7 +26,7 @@ export function ProductCard({ material, fullWidthMobile = false }: CardProps) {
   return (
     <div
       className={`group bg-white ${
-        fullWidthMobile ? "border-y sm:border max-sm:rounded-none!" : "border"
+        fullWidthMobile ? "border-y sm:border max-sm:rounded-none" : "border"
       } border-borda squircle-border overflow-hidden flex flex-col shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 w-full`}
     >
       <div className={`relative aspect-[4/3] overflow-hidden ${coverUrl ? "bg-off-white" : fallbackBg}`}>

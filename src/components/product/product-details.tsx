@@ -6,6 +6,7 @@ import { uploadUrl } from "@/lib/api/client";
 import { CreditCard, Shield, Zap } from "lucide-react";
 import { useState } from "react";
 import { PaymentForm } from "@/components/checkout/payment-form";
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
 
 interface ProductDetailsProps {
@@ -21,7 +22,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
 
     return (
         <>
-            <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col lg:flex-row animate-in fade-in duration-700 mb-10 py-6 ">
+            <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col lg:flex-row content-fade-in mb-10 py-6 ">
                 <div className="relative lg:w-1/2 xl:w-[35%] h-82 sm:h-96 lg:h-140 bg-marinho rounded-r-4xl shrink-0 overflow-hidden">
                     {coverUrl ? (
                         <Image
@@ -52,11 +53,16 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                             <p className="text-4xl sm:text-5xl font-bold mt-1 text-turquesa-dark">
                                 {Number(product.price).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                             </p>
-                            <button onClick={() => setShowPaymentForm(true)}
-                                    className="w-full squircle-border flex items-center justify-center gap-3 bg-turquesa-deep hover:opacity-90 text-white font-semibold py-4 text-base transition-all shadow-md cursor-pointer active:scale-[0.98]">
-                                <CreditCard size={26} strokeWidth={2.5} />
-                                Comprar agora
-                            </button>
+                            <Button
+                                type="button"
+                                variant="primary"
+                                size="lg"
+                                onClick={() => setShowPaymentForm(true)}
+                                className="gap-3 font-semibold text-base"
+                            >
+                                <CreditCard size={24} strokeWidth={2.3} aria-hidden="true" />
+                                <span>Comprar agora</span>
+                            </Button>
 
                             <div className="flex items-center justify-center gap-8 p-4 mt-10 border-t border-borda text-xs md:text-sm ">
                                 <div className="flex items-center gap-1.5 text-texto-terciario">

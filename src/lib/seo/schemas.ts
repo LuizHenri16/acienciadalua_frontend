@@ -1,4 +1,6 @@
 import { SITE_URL } from "@/lib/config/site";
+import { uploadUrl } from "@/lib/api/client";
+import { decimalToNumber } from "@/lib/format/currency";
 import type { Material } from "@/types/material";
 
 export const organizationSchema = {
@@ -52,8 +54,8 @@ export const personSchema = {
 
 export function buildProductSchema(product: Material) {
   const productUrl = `${SITE_URL}/produto/${product.id}`;
-  const imageUrl = product.coverUrl ?? `${SITE_URL}/acienciadalua-logo-var1.svg`;
-  const price = (product.price / 100).toFixed(2);
+  const imageUrl = uploadUrl(product.coverUrl) ?? `${SITE_URL}/acienciadalua-logo-var1.svg`;
+  const price = decimalToNumber(product.price).toFixed(2);
 
   return {
     "@context": "https://schema.org",

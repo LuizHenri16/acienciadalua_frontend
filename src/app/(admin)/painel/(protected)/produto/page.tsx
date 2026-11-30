@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { ArrowLeft } from "lucide-react";
 import { ProductForm } from "@/components/admin/product/product-form";
 import { adminGetProductById } from "@/lib/api/admin-products";
-import { ADMIN_TOKEN_COOKIE } from "@/lib/auth/constants";
+import { getValidAdminServerToken } from "@/lib/auth/server-session";
 
 interface ProdutoPageProps {
   searchParams: Promise<{ duplicate?: string }>;
@@ -14,8 +13,7 @@ export default async function ProdutoPage({ searchParams }: ProdutoPageProps) {
   let duplicateFrom = undefined;
 
   if (duplicate) {
-    const cookieStore = await cookies();
-    const token = cookieStore.get(ADMIN_TOKEN_COOKIE)?.value ?? "";
+    const token = await getValidAdminServerToken();
     if (token) {
       duplicateFrom = await adminGetProductById(duplicate, token).catch(() => undefined);
     }
