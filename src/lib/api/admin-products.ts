@@ -76,5 +76,22 @@ export async function adminDeleteProduct(id: string, token: string): Promise<voi
     ...(token === HTTP_ONLY_SESSION ? {} : { headers: { Authorization: `Bearer ${token}` } }),
   });
 
-  if (!response.ok) throw new Error("Falha ao excluir produto");
+  if (!response.ok) {
+    // The backend currently uses ON DELETE RESTRICT for purchases. Its SQL
+    // error is returned as a generic 500, so explain this known constraint.
+    if (response.status >= 500) {
+      throw new Error(
+        "O backend não conseguiu excluir o produto. Se ele já teve vendas, as compras vinculadas impedem a exclusão; desative-o na vitrine.",
+      );
+    }
+
+    let message = "Falha ao excluir produto.";
+    try {
+      const body = (await response.json()) as { message?: unknown };
+      if (typeof body.message === "string") message = body.message;
+    } catch {
+      // Keep the safe fallback when the API doesn't return JSON.
+    }
+    throw new Error(message);
+  }
 }
