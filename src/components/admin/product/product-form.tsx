@@ -97,8 +97,12 @@ export function ProductForm({ product, duplicateFrom }: ProductFormProps) {
       await adminDeleteProduct(product!.id, getAdminToken());
       router.push('/painel/produtos');
       router.refresh();
-    } catch {
-      setError('Erro ao excluir o produto. Tente novamente.');
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'Erro ao excluir o produto. Tente novamente.',
+      );
       setConfirmDelete(false);
     } finally {
       setDeleting(false);

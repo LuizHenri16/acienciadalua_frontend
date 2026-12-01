@@ -5,10 +5,10 @@ import { decimalToNumber } from "@/lib/format/currency";
 
 // ─── Público (vitrine) ────────────────────────────────────────────────────────
 
-// A vitrine é pública: cacheamos a resposta e invalidamos após mudanças no painel.
-const STOREFRONT_FETCH_OPTIONS = {
-  next: { revalidate: 3600, tags: ["products"] },
-} satisfies RequestInit;
+// O backend também recebe alterações autenticadas diretamente pelo navegador,
+// fora do proxy que invalida o cache do Next. Não manter a vitrine em cache
+// evita que uma publicação/remoção fique invisível até a próxima revalidação.
+const STOREFRONT_FETCH_OPTIONS: RequestInit = { cache: "no-store" };
 
 function serverApiUrl(path: string): string {
   return `${SERVER_API_URL.replace(/\/$/, "")}${path}`;
