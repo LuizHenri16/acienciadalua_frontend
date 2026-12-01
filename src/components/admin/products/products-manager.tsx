@@ -125,10 +125,13 @@ export function ProductsManager() {
         description: `${productToDelete.title} foi removido do catálogo.`,
       });
       setProductToDelete(null);
-    } catch {
+    } catch (error) {
       showToast({
         title: "Erro ao excluir produto",
-        description: "Verifique sua conexão e tente novamente.",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Verifique sua conexão e tente novamente.",
         variant: "error",
       });
     } finally {
