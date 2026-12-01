@@ -5,9 +5,10 @@ import { decimalToNumber } from "@/lib/format/currency";
 
 // ─── Público (vitrine) ────────────────────────────────────────────────────────
 
-// A vitrine precisa refletir o painel imediatamente. Não cacheie entre requisições,
-// apenas deduplicamos dentro do mesmo render SSR com React.cache (metadata + page).
-const STOREFRONT_FETCH_OPTIONS: RequestInit = { cache: "no-store" };
+// A vitrine é pública: cacheamos a resposta e invalidamos após mudanças no painel.
+const STOREFRONT_FETCH_OPTIONS = {
+  next: { revalidate: 3600, tags: ["products"] },
+} satisfies RequestInit;
 
 function serverApiUrl(path: string): string {
   return `${SERVER_API_URL.replace(/\/$/, "")}${path}`;
@@ -38,7 +39,9 @@ export const getProducts = cache(async (category?: "STUDENT" | "TEACHER"): Promi
 
 export const getProductById = cache(async (id: string): Promise<Material | null> => {
   const url = serverApiUrl(`/products/${encodeURIComponent(id)}`);
-  const response = await fetch(url, STOREFRONT_FETCH_OPTIONS);
+  const response = await fetch(url, {
+    next: { revalidate: 3600, tags: ["products", `product:${id}`] },
+  });
 
   if (!response.ok) {
     if (response.status !== 404) {

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import {
   ADMIN_REFRESH_TOKEN_COOKIE,
   ADMIN_TOKEN_COOKIE,
@@ -161,6 +162,29 @@ async function handle(request: Request, params: Promise<{ path: string[] }>) {
         refreshedTokens.accessToken,
         refreshedTokens.refreshToken,
       );
+    }
+
+    if (upstream.ok && role === "admin" && path.startsWith("/products")) {
+      revalidateTag("products", { expire: 0 });
+      revalidatePath("/produtos");
+      revalidatePath("/sitemap.xml");
+
+      const productMatch = path.match(/^\/products\/([A-Za-z0-9_-]+)(?:\/toggle)?$/);
+      let changedProductId = productMatch?.[1];
+      if (!changedProductId && method === "POST" && path === "/products") {
+        try {
+          const created = (await upstream.clone().json()) as { id?: unknown };
+          const candidate = String(created.id ?? "");
+          if (/^[A-Za-z0-9_-]+$/.test(candidate)) changedProductId = candidate;
+        } catch {
+          // The collection cache is still invalidated if the API omits its product body.
+        }
+      }
+
+      if (changedProductId) {
+        revalidateTag(`product:${changedProductId}`, { expire: 0 });
+        revalidatePath(`/produto/${changedProductId}`);
+      }
     }
 
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });

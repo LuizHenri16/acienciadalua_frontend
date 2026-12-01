@@ -8,7 +8,7 @@ export const organizationSchema = {
   "@type": "Organization",
   name: "A Ciência da Lua",
   url: SITE_URL,
-  logo: `${SITE_URL}/acienciadalua-logo-var1.svg`,
+  logo: `${SITE_URL}/logo.webp`,
   description:
     "Plataforma de materiais didáticos de Ciências para Ensino Fundamental e Médio, criada pela Professora Lua.",
   founder: {
@@ -54,7 +54,7 @@ export const personSchema = {
 
 export function buildProductSchema(product: Material) {
   const productUrl = `${SITE_URL}/produto/${product.id}`;
-  const imageUrl = uploadUrl(product.coverUrl) ?? `${SITE_URL}/acienciadalua-logo-var1.svg`;
+  const imageUrl = uploadUrl(product.coverUrl) ?? `${SITE_URL}/logo.webp`;
   const price = decimalToNumber(product.price).toFixed(2);
 
   return {

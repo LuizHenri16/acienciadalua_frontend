@@ -83,7 +83,7 @@ test("buildProductSchema formats BRL decimal prices without dividing by 100 and 
     category: "TEACHER",
   });
   assert.equal(fallbackSchema.offers.price, "0.00");
-  assert.ok(fallbackSchema.image.endsWith("/acienciadalua-logo-var1.svg"));
+  assert.ok(fallbackSchema.image.endsWith("/logo.webp"));
 });
 
 test("apiUrl and uploadUrl resolve server vs browser paths cleanly", () => {
