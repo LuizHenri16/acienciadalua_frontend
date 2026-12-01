@@ -72,7 +72,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "pt_BR",
     type: "website",
-    images: [{ url: DEFAULT_OG_IMAGE, width: 256, height: 256, alt: "Logo A Ciência da Lua" }],
+    images: [{ url: DEFAULT_OG_IMAGE, width: 256, height: 241, alt: "Logo A Ciência da Lua" }],
   },
   twitter: {
     card: "summary_large_image",

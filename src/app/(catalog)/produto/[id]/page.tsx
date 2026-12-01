@@ -23,7 +23,7 @@ export async function generateMetadata(
     }
 
     const productUrl = `${SITE_URL}/produto/${id}`;
-    const imageUrl = uploadUrl(product.coverUrl) ?? `${SITE_URL}/acienciadalua-logo-var1.svg`;
+    const imageUrl = uploadUrl(product.coverUrl) ?? `${SITE_URL}/logo.webp`;
 
     return {
         title: product.title,

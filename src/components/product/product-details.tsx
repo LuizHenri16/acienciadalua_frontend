@@ -1,12 +1,8 @@
-'use client';
-
 import { Material, MaterialType } from "@/types/material";
 import { getMaterialTypeLabel } from "@/lib/format/material";
 import { uploadUrl } from "@/lib/api/client";
-import { CreditCard, Shield, Zap } from "lucide-react";
-import { useState } from "react";
-import { PaymentForm } from "@/components/checkout/payment-form";
-import { Button } from "@/components/ui/button";
+import { Shield, Zap } from "lucide-react";
+import { PurchaseAction } from "@/components/product/purchase-action";
 import Image from "next/image";
 
 interface ProductDetailsProps {
@@ -14,8 +10,6 @@ interface ProductDetailsProps {
 }
 
 export function ProductDetails({ product }: ProductDetailsProps) {
-    const [showPaymentForm, setShowPaymentForm] = useState(false);
-
     const isTeacher = product.category === MaterialType.TEACHER;
     const label = getMaterialTypeLabel(product.category);
     const coverUrl = uploadUrl(product.coverUrl);
@@ -53,16 +47,7 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                             <p className="text-4xl sm:text-5xl font-bold mt-1 text-turquesa-dark">
                                 {Number(product.price).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                             </p>
-                            <Button
-                                type="button"
-                                variant="primary"
-                                size="lg"
-                                onClick={() => setShowPaymentForm(true)}
-                                className="gap-3 font-semibold text-base"
-                            >
-                                <CreditCard size={24} strokeWidth={2.3} aria-hidden="true" />
-                                <span>Comprar agora</span>
-                            </Button>
+                            <PurchaseAction product={product} />
 
                             <div className="flex items-center justify-center gap-8 p-4 mt-10 border-t border-borda text-xs md:text-sm ">
                                 <div className="flex items-center gap-1.5 text-texto-terciario">
@@ -88,12 +73,6 @@ export function ProductDetails({ product }: ProductDetailsProps) {
                 </div>
             </main>
 
-            {showPaymentForm && (
-                <PaymentForm
-                    product={product}
-                    onClose={() => setShowPaymentForm(false)}
-                />
-            )}
         </>
     );
 }

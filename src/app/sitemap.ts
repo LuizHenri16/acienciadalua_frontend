@@ -2,8 +2,6 @@ import { MetadataRoute } from "next";
 import { getProducts } from "@/lib/api/products";
 import { SITE_URL as BASE_URL } from "@/lib/config/site";
 
-export const dynamic = "force-dynamic";
-
 async function getActiveProducts() {
   try {
     return await getProducts();

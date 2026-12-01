@@ -1,13 +1,9 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getProducts } from "@/lib/api/products";
 import type { Material } from "@/types/material";
 import { CatalogContent } from "@/components/catalog/catalog-content";
 import { CatalogShell } from "@/components/catalog/catalog-shell";
-import { CatalogSkeleton } from "@/components/catalog/catalog-skeleton";
 import { SiteFooter } from "@/components/layout/site-footer";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Catálogo de Materiais",
@@ -39,9 +35,7 @@ export default async function ProdutosPage() {
   return (
     <CatalogShell headerVariant="hero">
       <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col">
-        <Suspense fallback={<CatalogSkeleton />}>
-          <CatalogContent materials={materials} error={error} />
-        </Suspense>
+        <CatalogContent materials={materials} error={error} />
       </main>
       <SiteFooter className="mt-0" />
     </CatalogShell>
