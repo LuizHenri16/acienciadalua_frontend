@@ -1,7 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { PackageSearch, RotateCw, Search, SlidersHorizontal } from "lucide-react";
 import { Material, MaterialType } from "@/types/material";
 import { ProductCard } from "@/components/catalog/product-card";
@@ -20,30 +19,47 @@ function getTabFromParam(param: string | null): CategoryTab {
   return "todos";
 }
 
+function subscribeToCategoryChange(callback: () => void) {
+  window.addEventListener("popstate", callback);
+  window.addEventListener("catalog-category-change", callback);
+  return () => {
+    window.removeEventListener("popstate", callback);
+    window.removeEventListener("catalog-category-change", callback);
+  };
+}
+
+function getCategorySnapshot(): CategoryTab {
+  return getTabFromParam(new URLSearchParams(window.location.search).get("categoria"));
+}
+
+function getServerCategorySnapshot(): CategoryTab {
+  return "todos";
+}
+
 interface CatalogContentProps {
   materials: Material[];
   error?: string | null;
 }
 
 export function CatalogContent({ materials, error }: CatalogContentProps) {
-  const searchParams = useSearchParams();
-  const pathname = usePathname();
-  const router = useRouter();
-
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("default");
-
-  const tab = getTabFromParam(searchParams.get("categoria"));
+  const tab = useSyncExternalStore(
+    subscribeToCategoryChange,
+    getCategorySnapshot,
+    getServerCategorySnapshot,
+  );
 
   const handleTabChange = (next: CategoryTab) => {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(window.location.search);
     if (next === "todos") {
       params.delete("categoria");
     } else {
       params.set("categoria", next);
     }
     const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    window.history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+    window.dispatchEvent(new Event("catalog-category-change"));
   };
 
   const handleClear = () => {

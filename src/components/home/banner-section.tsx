@@ -1,10 +1,5 @@
-"use client";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
-
-function scrollTo(id: string) {
-    document.getElementById(id)?.scrollIntoView({ behavior: "auto", block: "start" });
-}
 
 export function BannerSection() {
     return (
@@ -21,13 +16,13 @@ export function BannerSection() {
                 </p>
 
                 <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-4">
-                    <button onClick={() => scrollTo("produtos")} className="inline-flex items-center justify-center gap-1 w-full sm:w-auto bg-turquesa-deep text-white text-sm font-bold px-6 py-3 squircle-border hover:shadow-sm hover:shadow-turquesa/30 hover:brightness-110 transition-all cursor-pointer">
+                    <a href="#produtos" className="inline-flex items-center justify-center gap-1 w-full sm:w-auto bg-turquesa-deep text-white text-sm font-bold px-6 py-3 squircle-border hover:shadow-sm hover:shadow-turquesa/30 hover:brightness-110 transition-all cursor-pointer">
                         Ver materiais
-                    </button>
-                    <button onClick={() => scrollTo("faq")} className=" inline-flex items-center justify-center gap-1 w-full sm:w-auto text-cinza-azul text-sm hover:text-white hover:gap-2 transition-all cursor-pointer">
+                    </a>
+                    <a href="#faq" className=" inline-flex items-center justify-center gap-1 w-full sm:w-auto text-cinza-azul text-sm hover:text-white hover:gap-2 transition-all cursor-pointer">
                         Como funciona
                         <ArrowRight size={14} />
-                    </button>
+                    </a>
                 </div>
 
                 <div className="flex items-stretch gap-0 border-t border-white/[0.07] pt-6 mt-2">
